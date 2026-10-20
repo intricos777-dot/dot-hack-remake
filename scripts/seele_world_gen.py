@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
 """Seele AI World Generator for .hack remake.
 Generates complete 3D world data from canon timeline: zones, structures,
 NPCs, monsters, items, shaders, and map layouts.

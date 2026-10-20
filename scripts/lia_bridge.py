@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
 """Lia.CLI task bridge for .hack remake.
 Runs alongside aida_bridge.py, exposing Lia.CLI's supervisor/task-tracker
 through the same JSON-lines-over-stdio protocol.

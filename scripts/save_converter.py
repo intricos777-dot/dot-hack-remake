@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
 """Convert .hack//G.U. Last Recode Steam save files to .hack// remake JSON format.
 
 Parses the binary save file (data01) and extracts character data including

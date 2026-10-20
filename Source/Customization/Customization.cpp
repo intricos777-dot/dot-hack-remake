@@ -1,3 +1,4 @@
+// Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
 #include "Customization.hpp"
 namespace dot {
 bool Customization::applySkin(const std::string&) { return true; }

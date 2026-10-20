@@ -1,3 +1,4 @@
+// Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
 #include "ModSDK.hpp"
 namespace dot {
 bool ModSDK::loadMod(const std::string&) { return true; }

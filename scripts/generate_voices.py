@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
 """Generate voice clips for .hack characters using espeak-ng + ffmpeg modulation.
 Each character has unique voice parameters based on their personality.
 """
