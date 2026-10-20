@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
+# Copyright (c) 2026 Living Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
+# Licensed under Living Sin Proprietary License (LSPL-1.0)
+# See LICENSE file for details.
 # Aida — the in-game AI entity. Reads JSON-lines from stdin, replies to stdout.
 # Uses the local hermes agent (run_agent.AIAgent) when available; otherwise
 # falls back to a scripted persona so the game always has a live Aida.

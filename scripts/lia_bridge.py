@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
+# Copyright (c) 2026 Living Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
+# Licensed under Living Sin Proprietary License (LSPL-1.0)
+# See LICENSE file for details.
 """Lia.CLI task bridge for .hack remake.
 Runs alongside aida_bridge.py, exposing Lia.CLI's supervisor/task-tracker
 through the same JSON-lines-over-stdio protocol.
