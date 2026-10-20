@@ -133,7 +133,7 @@ private:
     std::string worldDiscTitle_;
 
 public:
-    std::string scriptsDir_ = "/home/sin/Projects/dot-hack-remake/scripts";
+    std::string scriptsDir_ = "/home/livings/Projects/dot-hack-remake/scripts";
     uint64_t actionSeq_ = 0;
     int pendingAida_ = 0;
     void* ctl_ = nullptr;

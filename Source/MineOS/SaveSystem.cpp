@@ -13,7 +13,7 @@ SaveSystem& SaveSystem::instance() {
 }
 
 std::string SaveSystem::getSavesDir() const {
-    return "/home/sin/Projects/dot-hack-remake/Content/Saves";
+    return "/home/livings/Projects/dot-hack-remake/Content/Saves";
 }
 
 std::string SaveSystem::getSavePath(int slot) const {

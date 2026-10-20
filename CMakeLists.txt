@@ -74,4 +74,4 @@ target_link_libraries(dot-hack-remake PUBLIC
   ${SDL2_LIBRARIES}
   ${SDL2TTF_LIBRARIES})
 
-target_link_directories(dot-hack-remake PUBLIC /home/sin/.local/lib)
+target_link_directories(dot-hack-remake PUBLIC /home/livings/.local/lib)

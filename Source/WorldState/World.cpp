@@ -31,7 +31,7 @@ void WorldState::loadCanonTimeline() {
     // Load the canonical .hack timeline
     // INFECTION -> FREQUENCY -> OUTBREAK -> QUARANTINE -> LINK -> QUANTUM -> FIND_ME
     try {
-        std::ifstream f("/home/sin/Projects/dot-hack-remake/Content/Worlds/TheWorld-R1.json");
+        std::ifstream f("/home/livings/Projects/dot-hack-remake/Content/Worlds/TheWorld-R1.json");
         if (f.good()) {
             nlohmann::json doc;
             f >> doc;
