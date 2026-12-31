@@ -1,0 +1,27 @@
+{
+  "game": ".hack//G.U.",
+  "engine": "Twilight Elysium",
+  "characters": [
+    {"id": "haseo", "name": "Haseo", "type": "player", "height": 1.85, "width": 0.45, "depth": 0.3, "model_type": "PLAYER_HASEO", "era": "R2", "weapon": "ryuken", "health": 100},
+    {"id": "kite", "name": "Kite", "type": "player", "height": 1.8, "width": 0.4, "depth": 0.25, "model_type": "PLAYER_KITE", "era": "R1", "weapon": "dual_swords", "health": 100},
+    {"id": "blackrose", "name": "BlackRose", "type": "npc", "height": 1.7, "width": 0.4, "depth": 0.25, "model_type": "PLAYER_BLACKROSE", "era": "R2", "weapon": "heavy_blade", "health": 90},
+    {"id": "balmung", "name": "Balmung", "type": "npc", "height": 1.9, "width": 0.5, "depth": 0.35, "model_type": "PLAYER_BALMUNG", "era": "R1", "weapon": "dual_swords", "health": 120},
+    {"id": "tsukasa", "name": "Tsukasa", "type": "npc", "height": 1.7, "width": 0.4, "depth": 0.25, "model_type": "NPC_TSUKASA", "era": "R1", "weapon": "staff", "health": 80},
+    {"id": "mimiru", "name": "Mimiru", "type": "npc", "height": 1.65, "width": 0.38, "depth": 0.25, "model_type": "NPC_MIMIRU", "era": "R1", "weapon": "heavy_blade", "health": 90},
+    {"id": "bear", "name": "Bear", "type": "npc", "height": 1.95, "width": 0.55, "depth": 0.4, "model_type": "NPC_BEAR", "era": "R1", "weapon": "heavy_blade", "health": 150},
+    {"id": "subaru", "name": "Subaru", "type": "npc", "height": 1.6, "width": 0.35, "depth": 0.25, "model_type": "NPC_SUBARU", "era": "R1", "weapon": "spear", "health": 70},
+    {"id": "ovan", "name": "Ovan", "type": "npc", "height": 1.85, "width": 0.45, "depth": 0.3, "model_type": "NPC_OVAN", "era": "R2", "weapon": "scythe", "health": 130},
+    {"id": "atoli", "name": "Atoli", "type": "npc", "height": 1.6, "width": 0.35, "depth": 0.25, "model_type": "NPC_ATOLI", "era": "R2", "weapon": "staff", "health": 70},
+    {"id": "sakuya", "name": "Sakuya", "type": "npc", "height": 1.65, "width": 0.38, "depth": 0.25, "model_type": "NPC_SAKUYA", "era": "R1", "weapon": "dual_swords", "health": 85},
+    {"id": "tri_edge", "name": "Tri-Edge", "type": "boss", "height": 1.85, "width": 0.45, "depth": 0.3, "model_type": "NPC_TRIEDGE", "era": "R2", "weapon": "dual_swords", "health": 500},
+    {"id": "skeleton", "name": "Skeleton", "type": "enemy", "height": 1.7, "width": 0.4, "depth": 0.25, "model_type": "MONSTER_SKELETON", "era": "R1", "weapon": "none", "health": 40},
+    {"id": "data_bug", "name": "Data Bug", "type": "enemy", "height": 0.3, "width": 0.3, "depth": 0.3, "model_type": "MONSTER_DATA_BUG", "era": "R1", "weapon": "none", "health": 10},
+    {"id": "cave_golem", "name": "Cave Golem", "type": "enemy", "height": 3.0, "width": 1.5, "depth": 1.2, "model_type": "MONSTER_CAVE_GOLEM", "era": "R1", "weapon": "none", "health": 200},
+    {"id": "shadow_wraith", "name": "Shadow Wraith", "type": "enemy", "height": 2.0, "width": 0.8, "depth": 0.6, "model_type": "MONSTER_SHADOW_WRAITH", "era": "R2", "weapon": "none", "health": 80},
+    {"id": "aida_guardian", "name": "AIDA Guardian", "type": "boss", "height": 4.0, "width": 2.5, "depth": 2.0, "model_type": "MONSTER_AIDA_GUARDIAN", "era": "R2", "weapon": "none", "health": 1000},
+    {"id": "wave_emperor", "name": "Wave Emperor", "type": "boss", "height": 5.0, "width": 3.0, "depth": 2.5, "model_type": "MONSTER_WAVE_EMPEROR", "era": "R2", "weapon": "none", "health": 1500},
+    {"id": "bone_dragon", "name": "Bone Dragon", "type": "boss", "height": 6.0, "width": 8.0, "depth": 4.0, "model_type": "MONSTER_BONE_DRAGON", "era": "R1", "weapon": "none", "health": 800},
+    {"id": "ranbabingo", "name": "Ranbabingo", "type": "boss", "height": 2.0, "width": 1.5, "depth": 1.5, "model_type": "MONSTER_RANBABINGO", "era": "R2", "weapon": "none", "health": 600},
+    {"id": "dnavarath", "name": "Dnavarath", "type": "boss", "height": 3.0, "width": 2.0, "depth": 2.0, "model_type": "MONSTER_DNAVARATH", "era": "R2", "weapon": "none", "health": 700}
+  ]
+}

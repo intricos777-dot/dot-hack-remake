@@ -1,0 +1,22 @@
+{
+  "game": ".hack//Remake",
+  "npcs": [
+    { "id": "kite", "name": "Kite", "role": "protagonist", "faction": "players", "voice": "determined", "health": 100, "weapons": ["twin_blade"] },
+    { "id": "blackrose", "name": "BlackRose", "role": "ally", "faction": "players", "voice": "fiery", "health": 90, "weapons": ["broad_sword"] },
+    { "id": "mistral", "name": "Mistral", "role": "ally", "faction": "players", "voice": "calm", "health": 80, "weapons": ["spear"] },
+    { "id": "piros", "name": "Piros", "role": "ally", "faction": "players", "voice": "comedic", "health": 100, "weapons": ["heavy_axe"] },
+    { "id": "helba", "name": "Helba", "role": "ally", "faction": "hackers", "voice": "mysterious", "health": 120, "weapons": ["magic"] },
+    { "id": "aura", "name": "Aura", "role": "mysterious", "faction": "ai", "voice": "ethereal", "health": 999, "weapons": [] },
+    { "id": "skeith", "name": "Skeith", "role": "villain", "faction": "phase", "voice": "digital", "health": 500, "weapons": ["data_drain"] },
+    { "id": "innis", "name": "Innis", "role": "villain", "faction": "phase", "voice": "digital", "health": 400, "weapons": ["data_drain"] },
+    { "id": "magus", "name": "Magus", "role": "villain", "faction": "phase", "voice": "digital", "health": 450, "weapons": ["data_drain"] },
+    { "id": "fido", "name": "Fido", "role": "villain", "faction": "phase", "voice": "digital", "health": 350, "weapons": ["data_drain"] },
+    { "id": "gord", "name": "Gord", "role": "villain", "faction": "phase", "voice": "digital", "health": 300, "weapons": ["data_drain"] },
+    { "id": "machina", "name": "Machina", "role": "villain", "faction": "phase", "voice": "digital", "health": 400, "weapons": ["data_drain"] },
+    { "id": "tarvos", "name": "Tarvos", "role": "villain", "faction": "phase", "voice": "digital", "health": 450, "weapons": ["data_drain"] },
+    { "id": "corbenik", "name": "Corbenik", "role": "boss", "faction": "phase", "voice": "digital", "health": 2000, "weapons": ["data_drain", "corruption"] },
+    { "id": "data_bug", "name": "Data Bug", "role": "enemy", "faction": "glitch", "voice": "digital", "health": 30, "weapons": ["glitch"] },
+    { "id": "chimera", "name": "Chimera", "role": "enemy", "faction": "glitch", "voice": "digital", "health": 50, "weapons": ["claw"] },
+    { "id": "virus_core", "name": "Virus Core", "role": "enemy", "faction": "glitch", "voice": "digital", "health": 80, "weapons": ["corruption"] }
+  ]
+}

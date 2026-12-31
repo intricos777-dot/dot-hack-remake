@@ -1,0 +1,76 @@
+{
+  "game": ".hack//Remake",
+  "engine": "Twilight Elysium",
+  "worlds": [
+    {
+      "id": "the_world",
+      "name": "The World",
+      "type": "virtual_reality",
+      "mood": "mystical",
+      "description": "The World. The virtual reality MMORPG where the story unfolds.",
+      "npcs": ["kite", "blackrose", "mistral", "piros"],
+      "monsters": ["data_bug", "chimera"],
+      "items": ["twin_blade", "broad_sword", "heavy_axe"],
+      "structures": ["the_world_hub"],
+      "sky": [100, 100, 200],
+      "ground": [50, 50, 100],
+      "fog": 40
+    },
+    {
+      "id": "root_town",
+      "name": "Root Town",
+      "type": "hub",
+      "mood": "social",
+      "description": "The root town. The central hub for players.",
+      "npcs": ["kite", "blackrose", "helba"],
+      "monsters": [],
+      "items": ["twin_blade", "broad_sword"],
+      "structures": ["root_town"],
+      "sky": [150, 150, 200],
+      "ground": [100, 100, 150],
+      "fog": 20
+    },
+    {
+      "id": "mac_anu",
+      "name": "Mac Anu",
+      "type": "town",
+      "mood": "coastal",
+      "description": "The coastal town of Mac Anu. The main hub world.",
+      "npcs": ["kite", "blackrose", "mistral", "piros", "helba"],
+      "monsters": [],
+      "items": ["twin_blade", "broad_sword", "heavy_axe", "spear"],
+      "structures": ["root_town"],
+      "sky": [100, 150, 255],
+      "ground": [50, 100, 150],
+      "fog": 30
+    },
+    {
+      "id": "chaos_gate",
+      "name": "Chaos Gate",
+      "type": "dungeon",
+      "mood": "dangerous",
+      "description": "The Chaos Gate. Where data bugs spawn.",
+      "npcs": ["kite", "blackrose"],
+      "monsters": ["data_bug", "chimera", "virus_core"],
+      "items": ["twin_blade"],
+      "structures": ["chaos_gate"],
+      "sky": [50, 0, 100],
+      "ground": [30, 30, 60],
+      "fog": 70
+    },
+    {
+      "id": "hidden_forbidden_holy_ground",
+      "name": "Hidden Forbidden Holy Ground",
+      "type": "sanctuary",
+      "mood": "sacred",
+      "description": "The hidden sanctuary. Where the true nature of The World is revealed.",
+      "npcs": ["kite", "blackrose", "helba", "aura"],
+      "monsters": ["data_bug", "virus_core"],
+      "items": ["twin_blade", "kingdom_key"],
+      "structures": ["hidden_forbidden_holy_ground"],
+      "sky": [200, 100, 255],
+      "ground": [100, 50, 150],
+      "fog": 50
+    }
+  ]
+}

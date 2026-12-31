@@ -1,0 +1,10 @@
+{
+  "game": ".hack//Remake",
+  "quests": [
+    { "id": "the_world_start", "title": "The World", "type": "story", "world": "the_world", "description": "Kite enters The World. A mysterious event occurs during a dungeon run.", "objectives": ["Create character", "Enter first dungeon", "Witness the anomaly", "Receive the Twilight Bracelet"], "rewards": ["Twin Blade", "Twilight Bracelet"], "npcs": ["kite", "blackrose"], "boss": null },
+    { "id": "root_town_hub", "title": "Root Town", "type": "hub", "world": "root_town", "description": "Kite arrives at Root Town. Meets other players and learns about the game.", "objectives": ["Explore Root Town", "Meet Mistral and Piros", "Learn about data bugs"], "rewards": ["BBS Access", "Guild Membership"], "npcs": ["kite", "blackrose", "mistral", "piros"], "boss": null },
+    { "id": "data_bug_hunt", "title": "Data Bug Hunt", "type": "combat", "world": "chaos_gate", "description": "Kite hunts data bugs in the Chaos Gate. Uses Data Drain to purify them.", "objectives": ["Enter Chaos Gate", "Find data bugs", "Use Data Drain", "Purify infected areas"], "rewards": ["Data Drain", "Experience"], "npcs": ["kite", "blackrose"], "boss": "data_bug" },
+    { "id": "hidden_forbidden_holy_ground", "title": "The Truth", "type": "story", "world": "hidden_forbidden_holy_ground", "description": "Kite discovers the Hidden Forbidden Holy Ground. The truth about The World is revealed.", "objectives": ["Discover the hidden area", "Meet Aura", "Learn the truth", "Face Skeith"], "rewards": ["Truth Revealed", "Aura's Blessing"], "npcs": ["kite", "blackrose", "helba", "aura"], "boss": "skeith" },
+    { "id": "corbenik_finale", "title": "Corbenik", "type": "final", "world": "hidden_forbidden_holy_ground", "description": "The final battle against Corbenik. The World must be saved.", "objectives": ["Reach Corbenik", "Defeat Corbenik", "Save The World", "Restore Aura"], "rewards": ["World Saved", "True Ending"], "npcs": ["kite", "blackrose", "helba", "aura"], "boss": "corbenik" }
+  ]
+}

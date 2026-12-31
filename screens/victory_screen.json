@@ -1,0 +1,26 @@
+{
+  "type": "victory",
+  "title": "VICTORY",
+  "subtitle": "You have completed .hack//",
+  "background_color": [
+    0,
+    0,
+    20
+  ],
+  "accent_color": [
+    0,
+    200,
+    255
+  ],
+  "message": "The world has been saved. Thank you for playing.",
+  "credits": [
+    "Twilight Elysium Engine",
+    ".hack// Development Team",
+    "AI NPC System: 13,500 reactive characters",
+    "World Generation: Procedural + Hand-crafted",
+    "Special Thanks: You, the player"
+  ],
+  "music": "victory_theme",
+  "animation": "fade_in",
+  "duration_ms": 5000
+}
