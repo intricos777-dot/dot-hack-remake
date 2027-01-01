@@ -341,7 +341,7 @@ void MineOS::drawLogin(Input& in, float dt) {
     static bool disc1Ready = false;
     if (!probed) {
         probed = true;
-        std::ifstream chk("/home/livings/Projects/hackgu-modding/extract/vol1_i/vol1/data/data/menu/xlogin_01.ccs");
+        std::ifstream chk("/home/sin/Projects/hackgu-modding/extract/vol1_i/vol1/data/data/menu/xlogin_01.ccs");
         disc1Ready = chk.good();
     }
 

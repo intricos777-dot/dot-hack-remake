@@ -135,7 +135,7 @@ static bool probeDisc(const std::string& dataRoot) {
 
 std::vector<Disc> buildDiscCatalogExternal() {
   std::vector<Disc> out;
-  const char* base = "/home/livings/Projects/hackgu-modding/extract";
+  const char* base = "/home/sin/Projects/hackgu-modding/extract";
 
   // All 8 real .hack game discs
   struct DiscDef {
@@ -385,7 +385,7 @@ void GameLauncherApp::drawStoryChoice(Renderer& r, const Rect& body, Input& in) 
     os_->logLine(L_EVENT, "STORY: Shino's Story selected");
     if (!loadedShino) {
     loadedShino = true;
-    os_->loadWorldSeele("/home/livings/Projects/dot-hack-remake/Content/Worlds/zones_rose.json", "shino");
+    os_->loadWorldSeele("/home/sin/Projects/dot-hack-remake/Content/Worlds/zones_rose.json", "shino");
     }
   }
 }
@@ -604,7 +604,7 @@ void WorldApp::draw(Renderer& r, const Rect& body, bool focused, Input& in, floa
   const std::string& outfitId = os_->worldState().outfit;
   if (outfitId == "haseo_disc1_meh") {
     r.text(ft, "Equip: Haseo // Disc1 Variant", lx + 6, y + 44, theme::bloodHot);
-    r.text(ft, "Ref: /home/livings/Desktop/random/meh.jpg", lx + 6, y + 62, theme::textDim);
+    r.text(ft, "Ref: /home/sin/Desktop/random/meh.jpg", lx + 6, y + 62, theme::textDim);
   } else {
     r.text(ft, "Equip: Default", lx + 6, y + 44, theme::text);
   }

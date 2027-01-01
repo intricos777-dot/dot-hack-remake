@@ -25,7 +25,7 @@ import time
 import traceback
 from pathlib import Path
 
-LIA_CLI = os.environ.get("LIA_CLI", str(Path.home() / "/home/livings/Projects/lia-cli/src/index.ts"))
+LIA_CLI = os.environ.get("LIA_CLI", str(Path.home() / "/home/sin/Projects/lia-cli/src/index.ts"))
 PLAYERS_DIR = Path(os.environ.get("MINE_OS_PLAYERS", Path.home() / ".mine_os" / "players"))
 
 

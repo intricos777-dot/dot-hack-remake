@@ -103,7 +103,7 @@ void World3D::enterZone(int index) {
 }
 
 bool World3D::loadZonesForDisc(const std::string& disc_id) {
-    std::string base = "/home/livings/Projects/dot-hack-remake/Content/Worlds/";
+    std::string base = "/home/sin/Projects/dot-hack-remake/Content/Worlds/";
     std::string file;
 
     if (disc_id == "vol1_i" || disc_id == "vol2_a" || disc_id == "vol2_a_pc" || disc_id == "vol3_a") {
