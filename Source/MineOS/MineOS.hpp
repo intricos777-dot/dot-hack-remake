@@ -9,6 +9,8 @@
 #include "Widgets.hpp"
 #include "Input.hpp"
 #include "Terminal.hpp"
+#include "SaveSystem.hpp"
+#include "combat_system.hpp"
 #include "../Aida/Bridge.hpp"
 #include "../Aida/LiaBridge.hpp"
 #include "../Aida/GameState.hpp"
@@ -51,6 +53,12 @@ public:
     void launchWorld(const std::string& disc_id, const std::string& title, const std::string& data_root);
     void exitWorld();
 
+    // Pause / save / load / combat
+    void openPause() { pauseOpen_ = true; pauseSelected_ = 0; }
+    void closePause() { pauseOpen_ = false; }
+    bool pauseOpen() const { return pauseOpen_; }
+    bool combatActive() const { return combatActive_; }
+
     std::string getUser() const { return st_.player; }
     std::string getLocation() const { return st_.location; }
     aida::GameState& getState() { return st_; }
@@ -86,6 +94,13 @@ private:
     void drawWindows(float dt);
     void drawTaskbar(float dt);
     void drawOverlays(float dt);
+    void drawPause(Input& in, float dt);
+    void drawCombat(Input& in, float dt);
+    void startCombat();
+    bool saveToSlot(int slot);
+    bool loadFromSlot(int slot);
+    mine::SaveData stateToSaveData() const;
+    void saveDataToState(const mine::SaveData& sd);
     int nextWin() { return nextWinId_++; }
 
     Renderer r_;
@@ -131,9 +146,18 @@ private:
     std::unique_ptr<World3D> world_;
     bool worldLaunched_ = false;
     std::string worldDiscTitle_;
+    bool pauseOpen_ = false;
+    int pauseSelected_ = 0;
+    float pauseCooldown_ = 0.0f;
+    float playerX_ = 0.0f, playerY_ = 0.0f, playerZ_ = 0.0f;
+    bool combatActive_ = false;
+    dhack::CombatEngine combat_;
+    float encounterTimer_ = 10.0f;
+    int combatSelection_ = 0;
+    std::vector<std::string> combatLog_;
 
 public:
-    std::string scriptsDir_ = "/home/sin/Projects/dot-hack-remake/scripts";
+    std::string scriptsDir_ = "scripts";
     uint64_t actionSeq_ = 0;
     int pendingAida_ = 0;
     void* ctl_ = nullptr;

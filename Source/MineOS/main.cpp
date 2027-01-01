@@ -5,9 +5,10 @@
 int main(int argc, char* argv[]) {
   (void)argc; (void)argv;
   
-  mine::MineOS mineos("/home/sin/Projects/dot-hack-remake/scripts");
+  mine::MineOS mineos;
+  mineos.scriptsDir_ = "scripts";
   
-  if (!mineos.init("/home/sin/Projects/dot-hack-remake/scripts")) {
+  if (!mineos.init(mineos.scriptsDir_)) {
     std::cerr << "Failed to initialize Mine OS" << std::endl;
     return 1;
   }

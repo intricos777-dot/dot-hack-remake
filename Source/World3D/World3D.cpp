@@ -103,7 +103,7 @@ void World3D::enterZone(int index) {
 }
 
 bool World3D::loadZonesForDisc(const std::string& disc_id) {
-    std::string base = "/home/sin/Projects/dot-hack-remake/Content/Worlds/";
+    std::string base = "Content/Worlds/";
     std::string file;
 
     if (disc_id == "vol1_i" || disc_id == "vol2_a" || disc_id == "vol2_a_pc" || disc_id == "vol3_a") {
@@ -256,27 +256,10 @@ void World3D::runFrame(float dt) {
     if (!running_) return;
     t_ += dt;
     bobPhase_ += dt * 2.0f;
-    camZ_ -= dt * 40.0f;
-    if (camZ_ < -400.0f) camZ_ += 400.0f;
+// Camera position is controlled by the player via setCameraPosition();
+// runFrame only advances animation time now.
 }
 
-void World3D::drawScene(Renderer& r) {
-    if (!running_) return;
-    if (!currentZone_) return;
-
-    Zone& z = *currentZone_;
-
-    // Draw based on era
-    if (worldEra_ == "R1") {
-        drawR1World(r, z);
-    } else if (worldEra_ == "R2") {
-        drawR2World(r, z);
-    } else if (worldEra_ == "Link") {
-        drawLinkWorld(r, z);
-    } else {
-        drawR1World(r, z);  // Default
-    }
-}
 
 void World3D::drawR1World(Renderer& r, const Zone& z) {
     Render3D& proj = r.r3d();
@@ -569,6 +552,152 @@ void World3D::drawHUD(Renderer& r) {
     auto fb = r.fontBold(22);
     r.textC(fb, "THE WORLD // R2", 0, 12, r.width(), theme::blood);
     r.textC(ft, "World", 0, 38, r.width(), theme::textDim);
+}
+
+Color World3D::lit(Color base, float nx, float ny, float nz) const {
+    float ndotl = nx * light_.dirX + ny * light_.dirY + nz * light_.dirZ;
+    float diff = std::max(0.0f, ndotl) * light_.intensity;
+    auto scale = [](uint8_t v, float f) -> uint8_t {
+        return (uint8_t)std::min(255.0f, (float)v * f);
+    };
+    float amb = light_.intensity * 0.35f;
+    float dr = light_.directional.r / 255.0f;
+    float dg = light_.directional.g / 255.0f;
+    float db = light_.directional.b / 255.0f;
+    return Color{
+        scale(base.r, amb + diff * dr),
+        scale(base.g, amb + diff * dg),
+        scale(base.b, amb + diff * db),
+        base.a
+    };
+}
+
+void World3D::drawSky(Renderer& r, const Zone& z) {
+    // Gradient skybox: top color -> lighter horizon color
+    Color top = rgb(z.sky[0], z.sky[1], z.sky[2]);
+    Color bot = rgb(std::min(255, z.sky[0] + 60), std::min(255, z.sky[1] + 60), std::min(255, z.sky[2] + 60));
+    int h = r.height();
+    int mid = h / 2;
+    for (int y = 0; y < mid; y++) {
+        float t = (float)y / (float)mid;
+        Color c = {
+            (uint8_t)(top.r + (bot.r - top.r) * t),
+            (uint8_t)(top.g + (bot.g - top.g) * t),
+            (uint8_t)(top.b + (bot.b - top.b) * t),
+            255
+        };
+        r.rect(0, y, r.width(), 1, c);
+    }
+    for (int y = mid; y < h; y++) {
+        float t = (float)(y - mid) / (float)(h - mid);
+        Color c = {
+            (uint8_t)(bot.r + (top.r - bot.r) * t * 0.5f),
+            (uint8_t)(bot.g + (top.g - bot.g) * t * 0.5f),
+            (uint8_t)(bot.b + (top.b - bot.b) * t * 0.5f),
+            255
+        };
+        r.rect(0, y, r.width(), 1, c);
+    }
+}
+
+void World3D::drawGroundGrid(Renderer& r, const Zone& z) {
+    Render3D& proj = r.r3d();
+    const int W = 1600, H = 1000;
+    float horizon = (float)H * 0.42f;
+    Color grid = lit(rgb(z.ground[0], z.ground[1], z.ground[2]), 0.0f, 1.0f, 0.0f);
+
+    for (int c = -24; c <= 24; c++) {
+        float wx = (float)c / 24 * (W * 0.9f);
+        int sx0, sy0, sx1, sy1;
+        proj.project(wx, horizon + 2, 0.0f, sx0, sy0);
+        proj.project(wx, H + 200, 600.0f, sx1, sy1);
+        r.line(std::max(0, std::min(r.width(), sx0)), std::max(0, std::min(r.height(), sy0)),
+               std::max(0, std::min(r.width(), sx1)), std::max(0, std::min(r.height(), sy1)),
+               rgba(grid.r, grid.g, grid.b, 90));
+    }
+}
+
+void World3D::drawStructures(Renderer& r, const Zone& z) {
+    Render3D& proj = r.r3d();
+    const int H = 1000;
+    float horizon = (float)H * 0.42f;
+
+    for (size_t i = 0; i < z.structures.size() && i < 5; i++) {
+        float wz = 200.0f + (float)i * 90.0f + fmod(camZ_, 400.0f) * 0.5f;
+        if (wz > 600) continue;
+        float wx = ((i % 2 == 0) ? -1 : 1) * (180.0f + i * 60.0f);
+        float scale = 0.6f + i * 0.12f;
+        Color base = lit(rgb(60, 60, 70), 0.0f, 1.0f, 0.0f);
+        Color edge = lit(rgb(200, 200, 200), 0.0f, 1.0f, 0.0f);
+
+        int bx, by, tx, ty;
+        proj.project(wx, horizon, wz, bx, by);
+        proj.project(wx, horizon - 220 * scale, wz, tx, ty);
+        int bw = (int)(40 * scale);
+        r.rect(bx - bw / 2, ty, bw, by - ty, rgba(base.r, base.g, base.b, 200));
+        r.outline(bx - bw / 2, ty, bw, by - ty, rgba(edge.r, edge.g, edge.b, 150), 1);
+    }
+}
+
+void World3D::drawMotes(Renderer& r, const Zone& z) {
+    Render3D& proj = r.r3d();
+    const int H = 1000;
+    float horizon = (float)H * 0.42f;
+
+    for (int i = 0; i < 40; i++) {
+        float a = (float)i / 40.0f * 6.2831853f + t_ * 0.3f;
+        float rad = 120.0f + (i % 7) * 30.0f;
+        float wx = std::cos(a) * rad;
+        float wy = horizon - 40.0f + std::sin(a * 1.7f + t_) * 60.0f;
+        float wz = 120.0f + (float)(i % 13) * 30.0f;
+        int sx, sy;
+        if (proj.project(wx, wy, wz, sx, sy) && sx > 0 && sx < r.width() && sy > 0 && sy < r.height()) {
+            int sz = (int)(3 + 2 * std::sin(t_ * 3 + i));
+            Color m = lit(rgb(200, 200, 220), 0.0f, 1.0f, 0.0f);
+            r.rect(sx, sy, sz, sz, rgba(m.r, m.g, m.b, 160));
+        }
+    }
+}
+
+void World3D::applyBloom(Renderer& r) {
+    bloomTime_ += 0.02f;
+    if (bloomTime_ > 6.2831853f) bloomTime_ -= 6.2831853f;
+    float pulse = 0.5f + 0.5f * std::sin(bloomTime_ * 2.0f);
+    // Additive glow band across the horizon for a post-process bloom feel
+    int h = r.height();
+    int y = (int)(h * 0.42f);
+    uint8_t a = (uint8_t)(30 + 40 * pulse);
+    r.rect(0, y - 2, r.width(), 5, rgba(255, 120, 60, a));
+    r.rect(0, y - 4, r.width(), 1, rgba(255, 180, 120, (uint8_t)(a / 2)));
+}
+
+void World3D::drawScene(Renderer& r) {
+    if (!running_) return;
+    if (!currentZone_) return;
+
+    Zone& z = *currentZone_;
+
+    // Era-appropriate lighting
+    if (worldEra_ == "R1") {
+        light_ = Light{{30, 10, 15, 255}, {255, 60, 60, 255}, 0.2f, -0.6f, 0.5f, 1.0f};
+    } else if (worldEra_ == "R2") {
+        light_ = Light{{20, 0, 10, 255}, {255, 40, 40, 255}, 0.1f, -0.7f, 0.6f, 1.2f};
+    } else if (worldEra_ == "Link") {
+        light_ = Light{{30, 40, 20, 255}, {120, 220, 120, 255}, 0.3f, -0.5f, 0.4f, 0.9f};
+    } else {
+        light_ = Light{{40, 40, 40, 255}, {220, 210, 190, 255}, 0.2f, -0.6f, 0.5f, 1.0f};
+    }
+
+    drawSky(r, z);
+    drawGroundGrid(r, z);
+    drawStructures(r, z);
+    drawMotes(r, z);
+    drawAvatar(r, z);
+    drawZoneLabel(r, z);
+    drawNpcMarkers(r, z);
+    drawMonsterEncounters(r, z);
+    applyBloom(r);
+    r.scanlineOverlay(0, 0, r.width(), r.height(), 28);
 }
 
 bool World3D::loadSeeleWorlds(const std::string& path, const std::string& disc_id) {

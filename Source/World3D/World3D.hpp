@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include "../MineOS/Theme.hpp"
 
 namespace mine {
 
@@ -27,6 +28,16 @@ struct Zone {
     std::vector<std::string> monsters;
     std::vector<std::string> items;
     std::vector<std::string> avatars;
+};
+
+// Lighting: directional + ambient
+struct Light {
+    Color ambient = {40, 40, 40, 255};
+    Color directional = {220, 210, 190, 255};
+    float dirX = 0.2f;
+    float dirY = -0.6f;
+    float dirZ = 0.5f;
+    float intensity = 1.0f;
 };
 
 // World definition
@@ -68,6 +79,7 @@ public:
     const std::vector<Zone>& zones() const { return zones_; }
     void enterZone(int index);
     const std::string& discId() const { return cfg_.disc_id; }
+    void setCameraPosition(float x, float y, float z) { camX_ = x; camY_ = y; camZ_ = z; }
 
     bool loadSeeleWorlds(const std::string& path, const std::string& disc_id);
 
@@ -94,6 +106,8 @@ private:
 
     World3DConfig cfg_;
     bool running_ = false;
+    float camX_ = 0.0f;
+    float camY_ = 0.0f;
     float camZ_ = 0.0f;
     float t_ = 0.0f;
     std::vector<Zone> zones_;
@@ -103,6 +117,11 @@ private:
 
     WorldDef worldDef_;
     std::string worldEra_;  // "R1", "R2", "Link"
+    Light light_;
+    float bloomTime_ = 0.0f;
+
+    Color lit(Color base, float nx, float ny, float nz) const;
+    void applyBloom(Renderer& r);
 };
 
 } // namespace mine

@@ -42,7 +42,7 @@ int main() {
   vr.endFrame();
   std::cout << "The World: initialized" << std::endl;
   mine::MineOS mineos;
-  mineos.scriptsDir_ = "/home/sin/Projects/dot-hack-remake/scripts";
+  mineos.scriptsDir_ = "scripts";
   std::cout << "MineOS scriptsDir set: " << mineos.scriptsDir_ << std::endl;
   bool initResult = mineos.init(mineos.scriptsDir_);
   std::cout << "MineOS init result: " << initResult << std::endl;

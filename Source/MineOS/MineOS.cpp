@@ -139,7 +139,9 @@ void MineOS::run() {
 
         if (in_.key == SDLK_ESCAPE) {
             if (shell_ == ShellState::World) {
-                exitWorld();
+                if (combatActive_) { /* ignore escape during combat */ }
+                else if (pauseOpen_) closePause();
+                else openPause();
             } else if (shell_ != ShellState::Boot) {
                 // menu
             }
@@ -341,7 +343,7 @@ void MineOS::drawLogin(Input& in, float dt) {
     static bool disc1Ready = false;
     if (!probed) {
         probed = true;
-        std::ifstream chk("/home/sin/Projects/hackgu-modding/extract/vol1_i/vol1/data/data/menu/xlogin_01.ccs");
+        std::ifstream chk("../hackgu-modding/extract/vol1_i/vol1/data/data/menu/xlogin_01.ccs");
         disc1Ready = chk.good();
     }
 
@@ -468,6 +470,31 @@ void MineOS::exitWorld() {
 
 void MineOS::drawWorld(float dt) {
     if (!world_->isRunning()) { exitWorld(); return; }
+
+    // --- player movement (WASD / gamepad) when not paused or in combat ---
+    if (!pauseOpen_ && !combatActive_) {
+        const float spd = 6.0f * dt;
+        const auto& held = *in_.held;
+        if (held.count(SDLK_w) || held.count(SDLK_UP))   { playerZ_ -= spd; }
+        if (held.count(SDLK_s) || held.count(SDLK_DOWN)) { playerZ_ += spd; }
+        if (held.count(SDLK_a) || held.count(SDLK_LEFT)) { playerX_ -= spd; }
+        if (held.count(SDLK_d) || held.count(SDLK_RIGHT)){ playerX_ += spd; }
+        // Keep position in a sane range
+        playerX_ = std::clamp(playerX_, -200.0f, 200.0f);
+        playerZ_ = std::clamp(playerZ_, -200.0f, 200.0f);
+        // Camera follows player
+        world_->setCameraPosition(playerX_, 120.0f, playerZ_);
+    }
+
+    // --- random encounter timer ---
+    if (!pauseOpen_ && !combatActive_) {
+        encounterTimer_ -= dt;
+        if (encounterTimer_ <= 0.0f) {
+            encounterTimer_ = 12.0f + (float)(std::rand() % 12);
+            startCombat();
+        }
+    }
+
     world_->runFrame(dt);
 
     // Render the actual 3D environment first, then the HUD on top.
@@ -485,11 +512,13 @@ void MineOS::drawWorld(float dt) {
     std::string hp = "HP: " + std::to_string(worldState().hp);
     std::string mp = "MP: " + std::to_string(worldState().mp);
     std::string corruption = "Corruption: " + std::to_string(worldState().corruption) + "%";
+    std::string pos = "Pos: " + std::to_string((int)playerX_) + "," + std::to_string((int)playerZ_);
     r_.text(ft, loc, 20, hudY + 10, theme::text);
     r_.text(ft, hp, 20, hudY + 28, theme::ok);
     r_.text(ft, mp, 180, hudY + 28, theme::ok);
     r_.text(ft, corruption, 320, hudY + 28, theme::corrupt);
-    r_.textR(ft, "[ESC] Exit World", r_.width() - 20, hudY + 16, 180, theme::textDim);
+    r_.textR(ft, pos, r_.width() - 20, hudY + 10, 120, theme::textDim);
+    r_.textR(ft, "[ESC] Menu", r_.width() - 20, hudY + 28, 120, theme::textDim);
 
     const auto& lg = log();
     int shown = 0;
@@ -503,7 +532,15 @@ void MineOS::drawWorld(float dt) {
     }
     r_.clearClip();
 
-    (void)dt;
+    // --- pause / save-load overlay ---
+    if (pauseOpen_) {
+        drawPause(in_, dt);
+    }
+
+    // --- combat overlay ---
+    if (combatActive_) {
+        drawCombat(in_, dt);
+    }
 }
 
 void MineOS::openWindow(App* app, int x, int y) {
@@ -672,6 +709,181 @@ void MineOS::drawOverlays(float dt) {
             for (int y = 0; y < r_.height(); y += 3)
                 r_.rect(rand() % 400, y, rand() % 120, 1, rgba(0, 0, 0, 120));
         }
+    }
+}
+
+// ------------------------------------------------- save / load -----
+
+mine::SaveData MineOS::stateToSaveData() const {
+    mine::SaveData sd;
+    sd.player_name = st_.player;
+    sd.level = st_.level;
+    sd.hp = st_.hp;
+    sd.mp = st_.mp;
+    sd.exp = 0;
+    sd.current_disk = st_.volume;
+    sd.current_zone = st_.location;
+    sd.pos_x = playerX_;
+    sd.pos_y = 0.0f;
+    sd.pos_z = playerZ_;
+    sd.rotation = 0.0f;
+    sd.play_time = 0;
+    sd.timestamp = std::to_string((long)std::time(nullptr));
+    for (auto const& kv : st_.flags) sd.story_flags[kv.first] = (kv.second == "triggered");
+    return sd;
+}
+
+void MineOS::saveDataToState(const mine::SaveData& sd) {
+    st_.player = sd.player_name;
+    st_.level = sd.level;
+    st_.hp = sd.hp;
+    st_.mp = sd.mp;
+    st_.location = sd.current_zone;
+    st_.volume = sd.current_disk;
+    playerX_ = sd.pos_x;
+    playerZ_ = sd.pos_z;
+    for (auto const& kv : sd.story_flags) st_.flags[kv.first] = kv.second ? "triggered" : "";
+}
+
+bool MineOS::saveToSlot(int slot) {
+    return mine::SaveSystem::instance().save(slot, stateToSaveData());
+}
+
+bool MineOS::loadFromSlot(int slot) {
+    mine::SaveData sd;
+    if (!mine::SaveSystem::instance().load(slot, sd)) return false;
+    saveDataToState(sd);
+    logLine(L_SYS, "Loaded save slot " + std::to_string(slot));
+    overlay("Save loaded: slot " + std::to_string(slot));
+    return true;
+}
+
+// ------------------------------------------------- combat ----------
+
+void MineOS::startCombat() {
+    dhack::EnemyState e;
+    e.name = "Data Bug";
+    e.hp = 40; e.max_hp = 40;
+    e.mp = 20;
+    e.attack = 8; e.defense = 2; e.speed = 10;
+    e.skills = {"Glitch", "Static"};
+    e.drops = {"Chip Fragment", "Recovery Disk"};
+    e.exp_reward = 12; e.gold_reward = 8;
+    combat_.engage(e, (uint32_t)st_.hp, (uint32_t)st_.hp, (uint32_t)st_.mp, (uint32_t)st_.mp);
+    combatActive_ = true;
+    combatSelection_ = 0;
+    combatLog_.clear();
+    combatLog_.push_back("Encounter: " + e.name);
+    fx("redflash");
+}
+
+// ------------------------------------------------- pause menu ------
+
+void MineOS::drawPause(Input& in, float dt) {
+    (void)dt;
+    int w = r_.width(), h = r_.height();
+    int pw = 420, ph = 200;
+    int px = (w - pw) / 2, py = (h - ph) / 2;
+    r_.rect(px - 2, py - 2, pw + 4, ph + 4, theme::bloodDark);
+    r_.rect(px, py, pw, ph, theme::panel);
+    r_.outline(px, py, pw, ph, theme::blood, 2);
+    auto f = r_.fontSans(17);
+    auto fb = r_.fontBold(24);
+    r_.textC(fb, "PAUSE MENU", px, py + 18, pw, theme::blood);
+    const char* opts[] = {"Resume", "Save Game", "Load Game", "Exit to Desktop"};
+    int n = 4;
+    if (pauseCooldown_ <= 0.0f) {
+        if (in_.key == SDLK_UP || in_.key == SDLK_w) { pauseSelected_ = (pauseSelected_ - 1 + n) % n; pauseCooldown_ = 0.15f; }
+        else if (in_.key == SDLK_DOWN || in_.key == SDLK_s) { pauseSelected_ = (pauseSelected_ + 1) % n; pauseCooldown_ = 0.15f; }
+    }
+    int yy = py + 70;
+    for (int i = 0; i < n; i++) {
+        bool sel = (i == pauseSelected_);
+        r_.text(f, opts[i], px + 40, yy + i * 34, sel ? theme::bloodHot : theme::text);
+        if (sel) r_.text(f, ">", px + 14, yy + i * 34, theme::bloodHot);
+    }
+    bool canLoad = mine::SaveSystem::instance().exists(1);
+    r_.text(f, canLoad ? "Slot 1: SAVE FOUND" : "Slot: empty", px + 40, py + ph - 56, theme::textDim);
+    r_.text(f, "[W/S] move  [Enter] select  [ESC] close", px + 20, py + ph - 30, theme::textDim);
+    if ((in_.key == SDLK_RETURN || in_.key == SDLK_KP_ENTER) && pauseCooldown_ <= 0.0f) {
+        pauseCooldown_ = 0.25f;
+        if (pauseSelected_ == 0) closePause();
+        else if (pauseSelected_ == 1) { saveToSlot(1); closePause(); overlay("Game saved."); }
+        else if (pauseSelected_ == 2) { if (loadFromSlot(1)) closePause(); }
+        else if (pauseSelected_ == 3) { exitWorld(); closePause(); }
+    }
+    if (in_.key == SDLK_ESCAPE && pauseCooldown_ <= 0.0f) { closePause(); pauseCooldown_ = 0.25f; }
+    if (pauseCooldown_ > 0.0f) pauseCooldown_ -= dt;
+}
+
+// ------------------------------------------------- combat overlay --
+
+void MineOS::drawCombat(Input& in, float dt) {
+    (void)dt;
+    int w = r_.width(), h = r_.height();
+    int pw = 640, ph = 280;
+    int px = (w - pw) / 2, py = (h - ph) / 2;
+    r_.rect(px - 2, py - 2, pw + 4, ph + 4, theme::bloodDark);
+    r_.rect(px, py, pw, ph, theme::panel);
+    r_.outline(px, py, pw, ph, theme::blood, 2);
+    auto f = r_.fontSans(17);
+    auto fb = r_.fontBold(22);
+    bool over = combat_.is_over();
+    r_.textC(fb, over ? (combat_.player_won() ? "VICTORY" : "DEFEAT") : "COMBAT", px, py + 16, pw, theme::bloodHot);
+    r_.text(f, "Enemy HP: " + std::to_string(combat_.enemy_hp()), px + 30, py + 52, theme::text);
+    r_.text(f, "Your HP: " + std::to_string(combat_.player_hp()) + "   MP: " + std::to_string(combat_.player_mp()),
+        px + 30, py + 78, theme::ok);
+    const char* moves[] = {"[1] Slash", "[2] Thunder", "[3] Cure", "[4] Defend", "[5] Flee"};
+    int yy = py + 112;
+    for (int i = 0; i < 5; i++) {
+        bool sel = (i == combatSelection_);
+        r_.text(f, moves[i], px + 40, yy + i * 30, sel ? theme::bloodHot : theme::text);
+        if (sel) r_.text(f, ">", px + 14, yy + i * 30, theme::bloodHot);
+    }
+    r_.text(f, over ? "[ESC] Continue" : "[1-5] choose action", px + 30, py + ph - 32, theme::textDim);
+
+    if (!over && pauseCooldown_ <= 0.0f) {
+        if (in_.key == SDLK_UP || in_.key == SDLK_w) { combatSelection_ = (combatSelection_ - 1 + 5) % 5; pauseCooldown_ = 0.15f; }
+        else if (in_.key == SDLK_DOWN || in_.key == SDLK_s) { combatSelection_ = (combatSelection_ + 1) % 5; pauseCooldown_ = 0.15f; }
+        bool executed = false;
+        if (in_.key == SDLK_RETURN || in_.key == SDLK_KP_ENTER) executed = true;
+        for (int k = SDLK_1; k <= SDLK_5 && !executed; k++) {
+            if (in_.key == k) { combatSelection_ = k - SDLK_1; executed = true; pauseCooldown_ = 0.15f; }
+        }
+        if (executed && combat_.phase() == dhack::BattlePhase::player_turn) {
+            pauseCooldown_ = 0.4f;
+            int sel = combatSelection_;
+            if (sel == 0) { auto lg = combat_.attack(); for (auto& s : lg) combatLog_.push_back(s); }
+            else if (sel == 1) { auto lg = combat_.use_skill("Thunder"); for (auto& s : lg) combatLog_.push_back(s); }
+            else if (sel == 2) { auto lg = combat_.use_skill("Cure"); for (auto& s : lg) combatLog_.push_back(s); }
+            else if (sel == 3) { auto lg = combat_.defend(); for (auto& s : lg) combatLog_.push_back(s); }
+            else if (sel == 4) { auto lg = combat_.flee(); for (auto& s : lg) combatLog_.push_back(s); }
+            st_.hp = (int)combat_.player_hp();
+            st_.mp = (int)combat_.player_mp();
+            if (combat_.is_over()) {
+                if (combat_.player_won()) {
+                    for (auto& d : combat_.drops_earned()) logLine(L_EVENT, "DROP: " + d);
+                    st_.hp = std::min(100, st_.hp + 10);
+                    st_.mp = std::min(50, st_.mp + 5);
+                    overlay("Victory!");
+                } else {
+                    overlay("Defeated...");
+                }
+                combatActive_ = false;
+                encounterTimer_ = 15.0f;
+            }
+        }
+    }
+    int ly = py + ph - 150;
+    int shown = 0;
+    for (int i = (int)combatLog_.size() - 1; i >= 0 && shown < 4; i--, shown++) {
+        r_.text(f, combatLog_[i], px + 30, ly + shown * 18, theme::textDim);
+    }
+    if (pauseCooldown_ > 0.0f) pauseCooldown_ -= dt;
+    if (over && in_.key == SDLK_ESCAPE && pauseCooldown_ <= 0.0f) {
+        combatActive_ = false;
+        encounterTimer_ = 15.0f;
+        pauseCooldown_ = 0.25f;
     }
 }
 
