@@ -17,24 +17,25 @@
 - Sky blue background rendering
 
 ## Remaining Work
-- Parameterize renderer with game-specific world/zone args
-- Load game-specific textures into renderer
-- Load game-specific 3D models into renderer
-- Add lighting (directional + ambient)
-- Add player movement and collision
-- Add combat system
-- Add HUD/UI overlay
-- Add save/load system
-- Add bloom/post-processing
-- Add skybox
-- Full game loop with game state management
-- Canon intro/outro screens rendered in-engine
+- Parameterize renderer with game-specific world/zone args — DONE (`te-sdl2-world --world/--disc/--chars/--textures`)
+- Load game-specific textures into renderer — DONE (PNG decoder, 8 textures applied to objects)
+- Load game-specific 3D models into renderer — DONE (rich character/monster/structure meshes from 21 definitions; OBJ export)
+- Add lighting (directional + ambient) — in progress (world shader has directional light)
+- Add player movement and collision — TODO
+- Add combat system — TODO (engine has combat scaffold in legend_of_dragoon)
+- Add HUD/UI overlay — TODO
+- Add save/load system — TODO
+- Add bloom/post-processing — TODO
+- Add skybox — TODO (sky.png loaded; world sky color per zone)
+- Full game loop with game state management — TODO
+- Canon intro/outro screens rendered in-engine — DONE (intro menu from previous build)
 
 ## Engine
 - Binary: /home/sin/Projects/twilight-elysium/build/te-sdl2-world
 - Controller: Xbox One S Controller (detected)
 - Renderer: SDL2 + OpenGL 4.6
 - Background: Sky blue (0.4, 0.6, 0.9)
+- Usage: `--world <json> --disc "" --chars <json> --textures <dir> --export-models <dir> [--headless]`
 
 ## Notes for Agents
 - Asset paths: /home/sin/Projects/{game}/Content/
