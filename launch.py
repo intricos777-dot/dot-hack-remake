@@ -47,11 +47,13 @@ print("Game ready. Press Ctrl+C to exit.")
 print()
 
 
-# Attempt to launch world renderer
+# Attempt to launch world renderer with this game's world data
 binary = "/home/sin/Projects/twilight-elysium/build/te-sdl2-world"
+world_file = "/home/sin/Projects/dot-hack-remake/worlds/dot-hack_worlds.json"
 if os.path.exists(binary):
     print("Launching world renderer...")
-    subprocess.run([binary], check=False)
+    cmd = [binary, "--world", world_file, "--disc", ""]
+    subprocess.run(cmd, check=False)
 else:
     print("Renderer not available. Data loaded successfully.")
 
