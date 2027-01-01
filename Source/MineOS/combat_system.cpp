@@ -1,5 +1,5 @@
 // Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
-#include "npc_db.h"
+#include "combat_system.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>

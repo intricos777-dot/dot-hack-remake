@@ -1,4 +1,5 @@
 // Watermark: Living_Sin (intricos777-dot) + AI agents (Hermes, Lia, opencode) - collaborative work
+#include "CharacterMeshes.hpp"
 #include "MeshBuilder.hpp"
 #include "Math3D.hpp"
 #include <cmath>
