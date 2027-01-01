@@ -21,8 +21,22 @@ if(DOT_HACK_WITH_SDL2TTF)
     if(PkgConfig_FOUND)
         pkg_check_modules(SDL2TTF QUIET IMPORTED_TARGET SDL2_ttf)
     endif()
-    if(NOT TARGET PkgConfig::SDL2TTF AND NOT TARGET SDL2_ttf)
+    if(NOT TARGET PkgConfig::SDL2TTF AND NOT TARGET SDL2_ttf::SDL2_ttf)
         find_package(SDL2_ttf QUIET)
+    endif()
+    # Fallback: local install prefix (e.g. ~/.local) when pkg-config can't find it
+    if(NOT TARGET PkgConfig::SDL2TTF AND NOT TARGET SDL2_ttf::SDL2_ttf)
+        find_path(SDL2TTF_INCLUDE_DIR NAMES SDL2/SDL_ttf.h
+            PATHS "$ENV{HOME}/.local/include" "/usr/local/include" NO_DEFAULT_PATH)
+        find_library(SDL2TTF_LIBRARY NAMES SDL2_ttf SDL2_ttf-2.0
+            PATHS "$ENV{HOME}/.local/lib" "/usr/local/lib" NO_DEFAULT_PATH)
+        if(SDL2TTF_INCLUDE_DIR AND SDL2TTF_LIBRARY)
+            add_library(SDL2_ttf::SDL2_ttf UNKNOWN IMPORTED)
+            set_target_properties(SDL2_ttf::SDL2_ttf PROPERTIES
+                IMPORTED_LOCATION "${SDL2TTF_LIBRARY}"
+                INTERFACE_INCLUDE_DIRECTORIES "${SDL2TTF_INCLUDE_DIR}")
+            set(PkgConfig::SDL2TTF SDL2_ttf::SDL2_ttf CACHE INTERNAL "SDL2_ttf fallback target")
+        endif()
     endif()
 endif()
 
@@ -84,6 +98,26 @@ target_include_directories(dot-hack-remake PUBLIC
     Source/Terminal
     Source/MineOS
     Source/World3D
+)
+
+target_link_libraries(dot-hack-remake PUBLIC
+  Common
+  Rendering
+  Input
+  Audio
+  Physics
+  WorldState
+  Timeline
+  CharacterCreator
+  Customization
+  Quest
+  ModSDK
+  UI
+  VR
+  Aida
+  Terminal
+  MineOS
+  World3D
 )
 
 if(TARGET PkgConfig::SDL2)
